@@ -57,7 +57,7 @@ RUN apt-get update --fix-missing && apt-get install -y --no-install-recommends x
 RUN apt-get update --fix-missing && apt-get install -y --no-install-recommends xclip
 
 # Install libavdevice-dev. Needed so that webpage streaming using pyav will work.
-RUN apt-get update --fix-missing && apt-get install -y --no-install-recommends libavdevice-dev && pip uninstall -y av && pip install --no-binary av "av==12.0.0"
+RUN apt-get update --fix-missing && apt-get install -y --no-install-recommends libavdevice-dev pkg-config build-essential python3-dev && pip uninstall -y av && pip install --no-binary av "av==12.0.0"
 
 # Install gstreamer
 RUN apt-get install -y gstreamer1.0-alsa gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libgirepository1.0-dev --fix-missing
