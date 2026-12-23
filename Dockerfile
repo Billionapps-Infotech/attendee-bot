@@ -9,55 +9,78 @@ WORKDIR $cwd
 
 ARG DEBIAN_FRONTEND=noninteractive
 
+# Retry flaky apt downloads instead of failing the build (and keep the build failing loudly if a package is truly missing).
+RUN printf 'Acquire::Retries "5";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' > /etc/apt/apt.conf.d/80-retries
+
 #  Install Dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update  \
+    && apt-get install -y \
+    build-essential \
     ca-certificates \
+    cmake \
     curl \
+    gdb \
     git \
+    gfortran \
+    libopencv-dev \
+    libdbus-1-3 \
+    libgbm1 \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    libglib2.0-dev \
+    libssl-dev \
+    libx11-dev \
+    libx11-xcb1 \
+    libxcb-image0 \
+    libxcb-keysyms1 \
+    libxcb-randr0 \
+    libxcb-shape0 \
+    libxcb-shm0 \
+    libxcb-xfixes0 \
+    libxcb-xtest0 \
+    libgl1-mesa-dri \
+    libxfixes3 \
+    linux-libc-dev \
+    pkgconf \
     python3-pip \
     tar \
     unzip \
     zip \
-    libpq-dev \
-    libssl-dev || true
+    vim \
+    libpq-dev
 
-# Install Chrome dependencies (optional - only needed for webpage streaming)
-# RUN apt-get install -y xvfb xauth x11-xkb-utils xfonts-100dpi xfonts-75dpi xfonts-scalable xfonts-cyrillic x11-apps libvulkan1 fonts-liberation xdg-utils wget
-# RUN wget --progress=dot:giga --timeout=30 --tries=3 https://build-assets.attendee.dev/google-chrome/pool/main/g/google-chrome-stable/google-chrome-stable_134.0.6998.88-1_amd64.deb
-# RUN echo "df557edb3d24d8dcaff9557d80733b42afb6626685200d3f34a3b6f528065cad  google-chrome-stable_134.0.6998.88-1_amd64.deb" | sha256sum -c -
-# RUN apt-get install -y ./google-chrome-stable_134.0.6998.88-1_amd64.deb
-# RUN wget -q https://storage.googleapis.com/chrome-for-testing-public/134.0.6998.88/linux64/chromedriver-linux64.zip \
-#     && unzip chromedriver-linux64.zip \
-#     && mv chromedriver-linux64/chromedriver /usr/local/bin/chromedriver \
-#     && chmod +x /usr/local/bin/chromedriver \
-#     && rm -rf chromedriver-linux64 chromedriver-linux64.zip
+# Install Chrome dependencies
+RUN apt-get install -y xvfb xauth x11-xkb-utils xfonts-100dpi xfonts-75dpi xfonts-scalable xfonts-cyrillic x11-apps libvulkan1 fonts-liberation xdg-utils wget
+# Chrome and ChromeDriver are not installed: they are only used for Google Meet and Teams bots.
+# This deployment joins Zoom meetings only (native Zoom Meeting SDK). To re-enable Meet/Teams, restore the
+# Chrome and ChromeDriver install steps from upstream attendee-labs/attendee.
 
 # Install ALSA
-RUN apt-get update --fix-missing && apt-get install -y --no-install-recommends libasound2 libasound2-plugins alsa alsa-utils alsa-oss || true
+RUN apt-get update && apt-get install -y libasound2 libasound2-plugins alsa alsa-utils alsa-oss
 
 # Install Pulseaudio
 RUN apt-get install -y  pulseaudio pulseaudio-utils ffmpeg
 
 # Install Linux Kernel Dev
-RUN apt-get update --fix-missing && apt-get install -y --no-install-recommends linux-libc-dev
+RUN apt-get update && apt-get install -y linux-libc-dev
 
 # Update certificates
-RUN apt-get update --fix-missing && apt-get install -y --no-install-recommends \
+RUN apt-get update && apt-get install -y \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/* \
     && update-ca-certificates
 
 # Install Ctags
-RUN apt-get update --fix-missing && apt-get install -y --no-install-recommends universal-ctags
+RUN apt-get update && apt-get install -y universal-ctags
 
 # Install xterm
-RUN apt-get update --fix-missing && apt-get install -y --no-install-recommends xterm
+RUN apt-get update && apt-get install -y xterm
 
 # Install xclip
-RUN apt-get update --fix-missing && apt-get install -y --no-install-recommends xclip
+RUN apt-get update && apt-get install -y xclip
 
 # Install libavdevice-dev. Needed so that webpage streaming using pyav will work.
-RUN apt-get update --fix-missing && apt-get install -y --no-install-recommends libavdevice-dev pkg-config build-essential python3-dev && pip uninstall -y av && pip install --no-binary av "av==12.0.0"
+RUN apt-get update && apt-get install -y libavdevice-dev && pip uninstall -y av && pip install --no-binary av "av==12.0.0"
 
 # Install gstreamer
 RUN apt-get install -y gstreamer1.0-alsa gstreamer1.0-tools gstreamer1.0-plugins-base gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly gstreamer1.0-libav libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev libgirepository1.0-dev --fix-missing
