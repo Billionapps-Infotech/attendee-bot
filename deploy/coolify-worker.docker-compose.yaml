@@ -1,0 +1,61 @@
+# Celery worker and scheduler for Attendee on Coolify.
+#
+# The web app (Dockerfile, gunicorn) only creates bot records. Without the worker nothing starts the Zoom
+# bot, and bots sit in "Joining" for ever. The worker runs the bot, so it needs the same container options
+# as the web app (SYS_ADMIN, /dev/fuse, apparmor unconfined).
+#
+# Use: in Coolify add a "Docker Compose" resource from this repo, point it at this file, and put the same
+# environment variables on it as on the web app (same DJANGO_SECRET_KEY and CREDENTIALS_ENCRYPTION_KEY,
+# same database and REDIS_URL). Do not give either service a domain.
+#
+# Variables are passed through by name only; no values are kept in git.
+
+x-attendee-env: &attendee-env
+  - DJANGO_SETTINGS_MODULE=attendee.settings.production
+  - DJANGO_SECRET_KEY
+  - CREDENTIALS_ENCRYPTION_KEY
+  - DATABASE_URL
+  - POSTGRES_HOST
+  - POSTGRES_PORT
+  - POSTGRES_DB
+  - POSTGRES_USER
+  - POSTGRES_PASSWORD
+  - POSTGRES_SSL_REQUIRE
+  - REDIS_URL
+  - DISABLE_REDIS_SSL
+  - SITE_DOMAIN
+  - ALLOWED_HOSTS
+  - CSRF_TRUSTED_ORIGINS
+  - DJANGO_SSL_REQUIRE
+  - DISABLE_EMAIL
+  - ATTENDEE_LOG_LEVEL
+  - LAUNCH_BOT_METHOD
+  - ENABLE_CHROME_SANDBOX=false
+
+services:
+  attendee-worker:
+    build:
+      context: .
+    command: celery -A attendee worker -l INFO
+    environment: *attendee-env
+    restart: unless-stopped
+    cap_add:
+      - SYS_ADMIN
+    devices:
+      - /dev/fuse
+    security_opt:
+      - apparmor:unconfined
+    tmpfs:
+      - /run:rw,noexec,nosuid,size=65536k
+    ulimits:
+      nofile:
+        soft: 1024
+        hard: 1024
+
+  attendee-scheduler:
+    build:
+      context: .
+    command: python manage.py run_scheduler
+    entrypoint: []
+    environment: *attendee-env
+    restart: unless-stopped
