@@ -10,35 +10,33 @@
 #
 # Variables are passed through by name only; no values are kept in git.
 
-x-attendee-env: &attendee-env
-  - DJANGO_SETTINGS_MODULE=attendee.settings.production
-  - DJANGO_SECRET_KEY
-  - CREDENTIALS_ENCRYPTION_KEY
-  - DATABASE_URL
-  - POSTGRES_HOST
-  - POSTGRES_PORT
-  - POSTGRES_DB
-  - POSTGRES_USER
-  - POSTGRES_PASSWORD
-  - POSTGRES_SSL_REQUIRE
-  - REDIS_URL
-  - DISABLE_REDIS_SSL
-  - SITE_DOMAIN
-  - ALLOWED_HOSTS
-  - CSRF_TRUSTED_ORIGINS
-  - DJANGO_SSL_REQUIRE
-  - DISABLE_EMAIL
-  - ATTENDEE_LOG_LEVEL
-  - LAUNCH_BOT_METHOD
-  - ENABLE_CHROME_SANDBOX=false
-
 services:
   attendee-worker:
     build:
       context: .
-    command: celery -A attendee worker -l INFO
-    environment: *attendee-env
     restart: unless-stopped
+    command: celery -A attendee worker -l INFO
+    environment:
+      - DJANGO_SETTINGS_MODULE=attendee.settings.production
+      - DJANGO_SECRET_KEY
+      - CREDENTIALS_ENCRYPTION_KEY
+      - DATABASE_URL
+      - POSTGRES_HOST
+      - POSTGRES_PORT
+      - POSTGRES_DB
+      - POSTGRES_USER
+      - POSTGRES_PASSWORD
+      - POSTGRES_SSL_REQUIRE
+      - REDIS_URL
+      - DISABLE_REDIS_SSL
+      - SITE_DOMAIN
+      - ALLOWED_HOSTS
+      - CSRF_TRUSTED_ORIGINS
+      - DJANGO_SSL_REQUIRE
+      - DISABLE_EMAIL
+      - ATTENDEE_LOG_LEVEL
+      - LAUNCH_BOT_METHOD
+      - ENABLE_CHROME_SANDBOX=false
     cap_add:
       - SYS_ADMIN
     devices:
@@ -55,7 +53,26 @@ services:
   attendee-scheduler:
     build:
       context: .
-    command: python manage.py run_scheduler
-    entrypoint: []
-    environment: *attendee-env
     restart: unless-stopped
+    command: python manage.py run_scheduler
+    environment:
+      - DJANGO_SETTINGS_MODULE=attendee.settings.production
+      - DJANGO_SECRET_KEY
+      - CREDENTIALS_ENCRYPTION_KEY
+      - DATABASE_URL
+      - POSTGRES_HOST
+      - POSTGRES_PORT
+      - POSTGRES_DB
+      - POSTGRES_USER
+      - POSTGRES_PASSWORD
+      - POSTGRES_SSL_REQUIRE
+      - REDIS_URL
+      - DISABLE_REDIS_SSL
+      - SITE_DOMAIN
+      - ALLOWED_HOSTS
+      - CSRF_TRUSTED_ORIGINS
+      - DJANGO_SSL_REQUIRE
+      - DISABLE_EMAIL
+      - ATTENDEE_LOG_LEVEL
+      - LAUNCH_BOT_METHOD
+      - ENABLE_CHROME_SANDBOX=false
