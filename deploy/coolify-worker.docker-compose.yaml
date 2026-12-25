@@ -36,6 +36,7 @@ services:
       - DISABLE_EMAIL
       - ATTENDEE_LOG_LEVEL
       - LAUNCH_BOT_METHOD
+      - NON_STREAMING_AUDIO_SILENCE_SECONDS
       - ENABLE_CHROME_SANDBOX=false
     cap_add:
       - SYS_ADMIN

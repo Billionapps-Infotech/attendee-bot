@@ -838,8 +838,13 @@ class BotController:
     def non_streaming_audio_silence_duration_limit(self):
         if self.get_recording_transcription_provider() == TranscriptionProviders.SARVAM:
             return 1  # seconds
-        else:
-            return 3  # seconds
+        # How long someone must be silent before their words are sent to transcription. Shorter means
+        # a faster reply from a voice agent, but a longer pause splits one sentence in two.
+        try:
+            seconds = float(os.getenv("NON_STREAMING_AUDIO_SILENCE_SECONDS", "3"))
+        except ValueError:
+            return 3
+        return min(10.0, max(0.5, seconds))
 
     def run(self):
         if self.run_called:
